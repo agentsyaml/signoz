@@ -1,5 +1,6 @@
 import { MutableRefObject } from 'react';
-import { SolidInfoCircle } from '@signozhq/icons';
+import { SolidAlertCircle, SolidInfoCircle } from '@signozhq/icons';
+import { Button } from '@signozhq/ui/button';
 import { Callout } from '@signozhq/ui/callout';
 import { back, hasInAppHistory } from 'lib/router/navigation';
 import { useAppParams } from 'lib/router/useAppParams';
@@ -52,14 +53,18 @@ function TraceDetailsThread({
 		spans,
 		spansAboveFirstPage,
 		isLoading,
-		isError,
 		isNotFound,
+		isInitialError,
+		isRefetchError,
+		pageError,
+		retryPage,
 		hasNextPage,
 		hasPreviousPage,
 		isFetchingNextPage,
 		isFetchingPreviousPage,
 		fetchNextPage,
 		fetchPreviousPage,
+		refetch,
 	} = useTraceThread({ traceId: traceId || '', interestedSpanId });
 
 	const interestedSpanStatus = getInterestedSpanStatus(
@@ -71,12 +76,15 @@ function TraceDetailsThread({
 	const interestedSpanIndex = spans.findIndex(
 		(span) => span.span_id === interestedSpanId,
 	);
+	const selectedSpan = spans.find((span) => span.span_id === selectedSpanId);
+	const isAnchorNotFound = !!interestedSpanId && isNotFound;
+	const showInitialError = isInitialError && !isAnchorNotFound;
 	const hasNoThread =
 		!isLoading &&
-		interestedSpanStatus !== InterestedSpanStatus.NotFound &&
-		(isError || spans.length === 0);
-
-	const selectedSpan = spans.find((span) => span.span_id === selectedSpanId);
+		!showInitialError &&
+		!isRefetchError &&
+		!isAnchorNotFound &&
+		spans.length === 0;
 	const [spanDetailVariant, setSpanDetailVariant] = useSpanDetailVariant();
 	const isBottomDocked = spanDetailVariant === SpanDetailVariant.DOCKED;
 
@@ -118,7 +126,33 @@ function TraceDetailsThread({
 				</div>
 			);
 		}
-		if (interestedSpanStatus === InterestedSpanStatus.NotFound) {
+		if (showInitialError) {
+			return (
+				<Callout
+					color="danger"
+					size="sm"
+					icon={<SolidAlertCircle />}
+					testId="thread-load-error"
+				>
+					Could not load this thread
+					<Button
+						size="md"
+						testId="thread-retry"
+						variant="outlined"
+						color="secondary"
+						onClick={(): void => {
+							void refetch();
+						}}
+					>
+						Try again
+					</Button>
+				</Callout>
+			);
+		}
+		if (
+			interestedSpanStatus === InterestedSpanStatus.NotFound &&
+			isAnchorNotFound
+		) {
 			return (
 				<ThreadSpanNotFound
 					onGoBack={(): void => {
@@ -138,6 +172,48 @@ function TraceDetailsThread({
 		}
 		return (
 			<>
+				{isRefetchError && !pageError && (
+					<Callout
+						color="danger"
+						size="sm"
+						icon={<SolidAlertCircle />}
+						testId="thread-refetch-error"
+					>
+						Could not refresh this thread
+						<Button
+							size="md"
+							testId="thread-refetch-retry"
+							variant="outlined"
+							color="secondary"
+							onClick={(): void => {
+								void refetch();
+							}}
+						>
+							Try again
+						</Button>
+					</Callout>
+				)}
+				{pageError && (
+					<Callout
+						color="danger"
+						size="sm"
+						icon={<SolidAlertCircle />}
+						testId="thread-page-error"
+					>
+						Could not load more spans
+						<Button
+							size="md"
+							testId="thread-page-retry"
+							variant="outlined"
+							color="secondary"
+							onClick={(): void => {
+								void retryPage();
+							}}
+						>
+							Try again
+						</Button>
+					</Callout>
+				)}
 				{interestedSpanStatus === InterestedSpanStatus.NoIOMessages && (
 					<div className={styles.notice}>
 						<Callout
@@ -180,17 +256,20 @@ function TraceDetailsThread({
 	return (
 		<div className={styles.root} data-testid="trace-details-thread">
 			<div className={styles.content}>
-				{!hasNoThread && interestedSpanStatus !== InterestedSpanStatus.NotFound && (
-					<div className={styles.toolbar}>
-						<ThreadViewToggle
-							value={view}
-							onChange={(next): void => {
-								void setView(next);
-							}}
-						/>
-						{spans.length > 0 && <span>Showing {spans.length} spans</span>}
-					</div>
-				)}
+				{!hasNoThread &&
+					!(
+						interestedSpanStatus === InterestedSpanStatus.NotFound && isAnchorNotFound
+					) && (
+						<div className={styles.toolbar}>
+							<ThreadViewToggle
+								value={view}
+								onChange={(next): void => {
+									void setView(next);
+								}}
+							/>
+							{spans.length > 0 && <span>Showing {spans.length} spans</span>}
+						</div>
+					)}
 				{renderBody()}
 				{isBottomDocked && spanDetails}
 			</div>
