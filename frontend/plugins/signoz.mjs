@@ -16,6 +16,9 @@ import noDashboardFetchOutsideRoot from './rules/no-dashboard-fetch-outside-root
 import noConditionalTextNodesWithSiblings from './rules/no-conditional-text-nodes-with-siblings.mjs';
 import noReturnTextNodes from './rules/no-return-text-nodes.mjs';
 import noMswInStoryFile from './rules/no-msw-in-story-file.mjs';
+import noDirectReactRouterImport from './rules/no-direct-react-router-import.mjs';
+import noTextCss from './rules/no-text-css.mjs';
+import requireDisableReason from './rules/require-disable-reason.mjs';
 
 export default {
 	meta: {
@@ -33,5 +36,8 @@ export default {
 		'no-conditional-text-nodes-with-siblings': noConditionalTextNodesWithSiblings,
 		'no-return-text-nodes': noReturnTextNodes,
 		'no-msw-in-story-file': noMswInStoryFile,
+		'no-direct-react-router-import': noDirectReactRouterImport,
+		'no-text-css': noTextCss,
+		'require-disable-reason': requireDisableReason,
 	},
 };

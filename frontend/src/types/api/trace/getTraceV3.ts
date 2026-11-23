@@ -6,16 +6,18 @@ export interface GetTraceV4PayloadProps {
 	limit?: number; // Optional limit for number of spans to fetch, default can be set in API
 }
 
-export interface TraceDetailV3URLProps {
-	id: string;
-}
-
 // Event shape — same in V2 and V3 (already camelCase from backend)
 export interface EventV3 {
 	name: string;
 	timeUnixNano: number;
 	attributeMap: Record<string, string>;
 	isError: boolean;
+}
+
+export interface SpanReferenceV3 {
+	traceId: string;
+	spanId: string;
+	refType: string;
 }
 
 // V3 span — snake_case fields matching the API response directly.
@@ -49,6 +51,7 @@ export interface SpanV3 {
 	has_sibling: boolean;
 	sub_tree_node_count: number;
 	level: number;
+	references?: SpanReferenceV3[];
 
 	// Attributes & Resources
 	attributes: Record<string, any>;

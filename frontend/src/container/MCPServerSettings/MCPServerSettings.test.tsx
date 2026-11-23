@@ -4,7 +4,7 @@ import { render, screen, userEvent } from 'tests/test-utils';
 import MCPServerSettings from './MCPServerSettings';
 
 const mockCopyToClipboard = jest.fn();
-const mockHistoryPush = jest.fn();
+const mockNavigate = jest.fn();
 const mockUseGetGlobalConfig = jest.fn();
 const mockUseGetHosts = jest.fn();
 const mockUseGetTenantLicense = jest.fn();
@@ -29,26 +29,22 @@ jest.mock('react-use', () => ({
 	useCopyToClipboard: (): [unknown, jest.Mock] => [null, mockCopyToClipboard],
 }));
 
-jest.mock('@signozhq/ui/sonner', () => ({
-	...jest.requireActual('@signozhq/ui/sonner'),
+jest.mock('@signozhq/ui/toast', () => ({
+	...jest.requireActual('@signozhq/ui/toast'),
 	toast: {
 		success: (...args: unknown[]): unknown => mockToastSuccess(...args),
 		warning: (...args: unknown[]): unknown => mockToastWarning(...args),
 	},
 }));
 
-jest.mock('lib/history', () => ({
-	__esModule: true,
-	default: {
-		push: (...args: unknown[]): unknown => mockHistoryPush(...args),
-		location: { pathname: '/', search: '', hash: '', state: null },
-	},
+jest.mock('lib/router/navigation', () => ({
+	...jest.requireActual('lib/router/navigation'),
+	navigate: (...args: unknown[]): unknown => mockNavigate(...args),
 }));
 
 jest.mock('utils/basePath', () => ({
+	...jest.requireActual('utils/basePath'),
 	getBaseUrl: (): string => 'http://localhost',
-	getBasePath: (): string => '/',
-	withBasePath: (p: string): string => p,
 }));
 
 const MCP_URL = 'https://mcp.us.signoz.cloud/mcp';
@@ -182,7 +178,7 @@ describe('MCPServerSettings', () => {
 
 		await user.click(screen.getByText('Create service account'));
 
-		expect(mockHistoryPush).toHaveBeenCalledWith(
+		expect(mockNavigate).toHaveBeenCalledWith(
 			'/settings/service-accounts?create-sa=true',
 		);
 	});

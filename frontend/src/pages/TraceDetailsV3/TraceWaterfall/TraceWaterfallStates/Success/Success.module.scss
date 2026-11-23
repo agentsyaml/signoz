@@ -207,11 +207,6 @@
 	cursor: pointer;
 	padding-left: var(--spacing-2);
 
-	--badge-border-radius: 2px;
-	--badge-padding: 3px 6px;
-	--badge-line-height: 12px;
-	--badge-border-width: 0px;
-
 	&.hoveredSpan {
 		// Middle segment of the row band — square so it butts up against the
 		// name and timeline segments (no rounded corner at the badge column).
@@ -372,13 +367,6 @@
 	display: inline-flex;
 	align-items: center;
 	flex-shrink: 0;
-
-	:global(.badge) {
-		font-size: 10px;
-		line-height: 14px;
-		padding: 0 4px;
-		height: 14px;
-	}
 }
 
 .treeIcon {
@@ -402,9 +390,6 @@
 
 .treeLabel {
 	color: var(--l1-foreground);
-	font-family: 'Inter';
-	font-size: 13px;
-	font-weight: 400;
 	line-height: 28px;
 	letter-spacing: 0.01em;
 	overflow: hidden;
@@ -417,7 +402,25 @@
 .treeServiceName {
 	margin-left: 18px;
 	color: var(--l3-foreground);
-	font-weight: 400;
+}
+
+// Compact "LLM" badge rendered next to the span name when the span carries
+// OpenTelemetry GenAI / OpenInference attributes. Styled through data-class
+// because @signozhq/ui 0.2.0 Badge forwards data-* attrs instead of className.
+:global([data-class='waterfall-llm-badge']),
+.llmBadge {
+	margin-left: 6px;
+	flex-shrink: 0;
+	vertical-align: middle;
+
+	&[data-slot='badge'] {
+		font-size: 9px;
+		line-height: 12px;
+		padding: 0 4px;
+		height: 14px;
+		letter-spacing: 0.04em;
+		text-transform: none;
+	}
 }
 
 .rowActions {
